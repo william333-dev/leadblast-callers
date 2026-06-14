@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>LeadBlast — Caller Hub</title>
+  <link rel="preconnect" href="https://nkvezionyeeyidhtpjzy.supabase.co">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="view-login" class="login-shell">
+  <form class="login-card" id="login-form" autocomplete="on">
+    <h1>LeadBlast <b style="color:var(--accent)">Caller Hub</b></h1>
+    <p class="muted" style="margin-top:-4px">Sign in to work your leads.</p>
+    <div id="login-error" class="notice err hidden"></div>
+    <div class="field">
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" required autocomplete="username" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••">
+    </div>
+    <button class="btn-primary" type="submit" id="login-btn" style="width:100%">Sign in</button>
+    <p class="muted" style="font-size:.78rem;margin-top:14px;margin-bottom:0">
+      Accounts are created by the admin only. Contact Will if you need access.</p>
+  </form>
+</div>
+
+<!-- ============ TOP BAR (shared) ============ -->
+<div id="topbar" class="topbar hidden">
+  <span class="brand">Lead<b>Blast</b></span>
+  <span id="role-badge" class="badge"></span>
+  <span class="spacer"></span>
+  <span class="who" id="who"></span>
+  <button class="btn-ghost btn-sm" id="change-pw-btn">Change password</button>
+  <button class="btn-ghost btn-sm" id="logout-btn">Log out</button>
+</div>
+
+<!-- ============ CALLER DASHBOARD ============ -->
+<main id="view-caller" class="wrap hidden">
+  <div id="announcement-banner" class="announce hidden">
+    <div class="announce-head">📣 Announcement</div>
+    <div class="announce-msg" id="announce-msg"></div>
+    <div class="announce-meta" id="announce-meta"></div>
+  </div>
+  <div class="stats" id="caller-stats"></div>
+
+  <div class="toolbar">
+    <div class="filter-tabs" id="caller-filters">
+      <button data-filter="new" class="active">To call</button>
+      <button data-filter="called">Called</button>
+      <button data-filter="interested">Interested</button>
+      <button data-filter="sold">Sold</button>
+      <button data-filter="no_answer">No answer</button>
+      <button data-filter="all">All</button>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn-ghost btn-sm" id="open-script">📞 Script &amp; comebacks</button>
+    <button class="btn-ghost btn-sm" id="open-leaderboard">🏆 Leaderboard</button>
+  </div>
+
+  <div id="caller-leads" class="leads"></div>
+  <p id="caller-empty" class="muted hidden" style="text-align:center;padding:40px">
+    No leads assigned to you yet. Check back soon.</p>
+</main>
+
+<!-- ============ ADMIN DASHBOARD ============ -->
+<main id="view-admin" class="wrap hidden">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>📣 Daily announcement</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="announce-admin-meta" style="font-size:.82rem"></span>
+    </div>
+    <div class="panel-body">
+      <div id="announce-save-msg" class="notice hidden"></div>
+      <textarea id="announce-input" rows="3" placeholder="Write a message for the team — motivation, today's target, shout-outs… Leave empty to hide it."></textarea>
+      <div style="margin-top:10px"><button class="btn-primary" id="announce-save">Save announcement</button></div>
+    </div>
+  </div>
+
+  <div class="stats" id="admin-stats"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>🏆 Caller leaderboard &amp; breakdown</h2>
+      <span class="spacer"></span>
+      <button class="btn-sm" id="admin-refresh">Refresh</button>
+    </div>
+    <div class="panel-body" style="padding:0;overflow-x:auto">
+      <table id="admin-callers">
+        <thead><tr>
+          <th class="rank">#</th><th>Caller</th><th class="num">Calls</th><th class="num">Interested</th>
+          <th class="num">Sold</th><th class="num">Conv.</th><th class="num">Commission</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>➕ Add a caller</h2></div>
+    <div class="panel-body">
+      <div id="add-caller-msg" class="notice hidden"></div>
+      <form id="add-caller-form" class="row-form">
+        <div class="field"><label>Name</label><input id="nc-name" type="text" required placeholder="Hunter"></div>
+        <div class="field"><label>Email</label><input id="nc-email" type="email" required placeholder="hunter@example.com"></div>
+        <div class="field"><label>Temp password</label><input id="nc-pass" type="text" required minlength="8" placeholder="min 8 chars"></div>
+        <button class="btn-primary" type="submit" id="nc-btn">Create caller</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>📋 Leads</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="unassigned-count" style="font-size:.85rem"></span>
+      <button class="btn-sm" id="auto-assign-btn">Auto-assign unassigned</button>
+    </div>
+    <div class="panel-body" style="padding:0;overflow-x:auto">
+      <div id="admin-leads-msg" class="notice hidden" style="margin:14px 18px 0"></div>
+      <table id="admin-leads">
+        <thead><tr>
+          <th>Business</th><th>Phone</th><th>Region</th><th>Status</th><th>Assigned to</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>📧 Collected business emails</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="emails-count" style="font-size:.85rem"></span>
+    </div>
+    <div class="panel-body" style="padding:0;overflow-x:auto">
+      <table id="admin-emails">
+        <thead><tr><th>Business</th><th>Caller</th><th>Email</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>⏳ Leads needing attention</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="attention-count" style="font-size:.85rem"></span>
+    </div>
+    <div class="panel-body" style="padding:0;overflow-x:auto">
+      <table id="admin-attention">
+        <thead><tr>
+          <th>Business</th><th>Caller</th><th>Email</th><th>Status</th><th class="num">Stuck for</th><th>Last activity</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ============ MODAL HOST ============ -->
+<div id="modal-host"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script-content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
